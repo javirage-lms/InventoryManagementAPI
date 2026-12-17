@@ -24,29 +24,29 @@ public class ExceptionHandlingMiddleware
         }
         catch (DomainException ex)
         {
-            _logger.LogWarning(ex, "Error de regla de negocio: {Message}", ex.Message);
-            await EscribirRespuestaErrorAsync(
+            _logger.LogWarning(ex, "Business rule violation: {Message}", ex.Message);
+            await WriteErrorResponseAsync(
                 context,
                 HttpStatusCode.BadRequest,
-                "Regla de negocio incumplida",
+                "Business rule violation",
                 ex.Message);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error no controlado en la API.");
-            await EscribirRespuestaErrorAsync(
+            _logger.LogError(ex, "An unhandled exception occurred in the API.");
+            await WriteErrorResponseAsync(
                 context,
                 HttpStatusCode.InternalServerError,
-                "Error interno del servidor",
-                "Ha ocurrido un error inesperado al procesar la solicitud.");
+                "Internal server error",
+                "An unexpected error occurred while processing the request.");
         }
     }
 
-    private static async Task EscribirRespuestaErrorAsync(
+    private static async Task WriteErrorResponseAsync(
         HttpContext context,
         HttpStatusCode statusCode,
-        string titulo,
-        string detalle)
+        string title,
+        string detail)
     {
         context.Response.ContentType = "application/problem+json";
         context.Response.StatusCode = (int)statusCode;
@@ -54,8 +54,8 @@ public class ExceptionHandlingMiddleware
         var problemDetails = new ProblemDetails
         {
             Status = (int)statusCode,
-            Title = titulo,
-            Detail = detalle,
+            Title = title,
+            Detail = detail,
             Instance = context.Request.Path
         };
 
